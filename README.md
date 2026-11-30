@@ -7,7 +7,7 @@ No trae datos de ninguna empresa, entorno ni herramienta concreta. Cada reposito
 ## Instalación
 
 ```bash
-claude plugin marketplace add <url-del-repo>
+claude plugin marketplace add TomChav/devops-ai
 claude plugin install devops-ia@devops-ia
 ```
 
@@ -39,6 +39,10 @@ Requisitos: `git`, `sh` y Python 3.8+ para los ganchos. Sin Python, los ganchos 
 | `tarea-en-rama` | Rama + worktree por tarea; cierre y poda |
 | `dar-cuenta` | Levanta la mano: registra hechos verificados y toma o libera bloqueos de recursos compartidos |
 | `showcase` | Vista del trabajo coordinado de un período, contrastada con la evidencia real |
+| `cerrar-tramo` | Deja el estado heredable (ESTADO, BOOTSTRAP, HISTORIA) y hace la prueba de herencia |
+| `documentar-para-agentes` | CLAUDE.md/AGENTS.md como índice con topes y checklist de auditoría |
+| `nuevo-mcp` | Servidor MCP gobernado: mínimo privilegio, solo lectura, auditoría |
+| `lanzar-agente` | Comando para un agente en segundo plano con mínimo privilegio y prueba en seco |
 
 **Agentes:** `guardian-promocion`, `auditor-pipeline`, `auditor-secretos`, `revisor-independiente`, `evaluador-llm`.
 
@@ -55,7 +59,9 @@ Los ganchos fallan abiertos y se apagan con `DEVOPS_IA_HOOKS=0`, con un archivo 
 
 **Transparencia.** `herramientas/dar_cuenta.py` mantiene una bitácora de solo anexar y los bloqueos de recursos compartidos en `~/.devops-ia/` (configurable con `DEVOPS_IA_DIR`). Todas las sesiones y agentes del equipo escriben ahí, y `showcase` lo convierte en una vista del trabajo coordinado.
 
-**Plantillas:** CI (GitHub Actions, Azure Pipelines, GitLab CI), script de despliegue con reversión, verificación de salud, contrato de salud, migración, `CLAUDE.md` índice, `ESTADO.md`, ADR y diseño de experimento LLM.
+**Plantillas:** CI (GitHub Actions, Azure Pipelines, GitLab CI), script de despliegue con reversión, verificación de salud, contrato de salud, migración, `CLAUDE.md` índice, `ESTADO.md`, `BOOTSTRAP.md`, `HISTORIA.md`, ADR, n8n como código, reglas de arquitectura y diseño de experimento LLM.
+
+**Lecciones:** `lecciones/LECCIONES.md`, antipatrones observados con la regla que los evita.
 
 ## Principios
 

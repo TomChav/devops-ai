@@ -1,0 +1,16 @@
+{
+  "$comentario": "Reglas de arquitectura legibles por máquina (principio P4). Un verificador en CI falla si un archivo bajo 'desde' importa algo de 'no_puede_depender_de'. Ajustar rutas y lenguaje.",
+  "reglas": [
+    {
+      "nombre": "el dominio no depende de infraestructura",
+      "desde": "src/dominio/**",
+      "no_puede_depender_de": ["src/infraestructura", "src/api"]
+    },
+    {
+      "nombre": "solo el adaptador escribe hacia afuera",
+      "desde": "src/**",
+      "excepto": ["src/adaptadores/escritura/**"],
+      "no_puede_depender_de": ["cliente_externo.escritura"]
+    }
+  ]
+}

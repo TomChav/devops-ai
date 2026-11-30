@@ -16,8 +16,10 @@ Esta skill es el índice. Lee **solo** el archivo del tema que toca; no cargues 
 | Ramas, worktrees, push, bloqueos entre sesiones | `../../principios/ramas-y-coordinacion.md` |
 | Endpoint de salud, registros, suite de pruebas | `../../principios/observabilidad-y-pruebas.md` |
 | Trabajo con agentes, LLM en producción, MCP | `../../principios/ia-y-agentes.md` |
+| Transparencia, reportes, showcase | `../../principios/transparencia-y-rendicion.md` |
+| Antipatrones observados | `../../lecciones/LECCIONES.md` |
 
-Plantillas reutilizables en `../../plantillas/` (CI, despliegue, salud, migraciones, documentación, experimento LLM).
+Plantillas reutilizables en `../../plantillas/` (CI, despliegue, salud, migraciones, documentación, n8n, reglas de arquitectura, experimento LLM).
 
 ## Cómo responder
 

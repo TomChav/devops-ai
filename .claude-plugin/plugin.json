@@ -1,6 +1,6 @@
 {
   "name": "devops-ia",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Prácticas de DevOps para desarrollo con agentes de IA: promoción QA→PROD, despliegue verificable, secretos, migraciones, ramas por tarea y guardas automáticas. Agnóstico a empresa, herramienta de CI y stack.",
   "keywords": ["devops", "ci-cd", "qa", "produccion", "secretos", "migraciones", "agentes"]
 }

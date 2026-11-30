@@ -2,6 +2,12 @@
 
 Formato: https://keepachangelog.com · Versionado: https://semver.org
 
+## [0.2.0]
+### Agregado
+- Skills: cerrar-tramo, documentar-para-agentes, nuevo-mcp, lanzar-agente.
+- Plantillas: BOOTSTRAP.md, HISTORIA.md, n8n como código, reglas de arquitectura.
+- Lecciones: antipatrones observados con su regla.
+
 ## [0.1.0]
 ### Agregado
 - Principios: entornos y promoción, despliegue y reversión, secretos, base de datos, ramas y coordinación, observabilidad y pruebas, IA y agentes, transparencia y rendición de cuentas.
