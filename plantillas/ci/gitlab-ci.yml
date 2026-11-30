@@ -1,0 +1,58 @@
+# Plantilla: QA automático desde la rama principal, PROD manual con entorno protegido.
+# Configurar en GitLab: Protected environments "produccion" con aprobadores (E2);
+# secretos en CI/CD Variables enmascaradas y protegidas (S1).
+stages: [conectividad, pruebas, construir, qa, produccion]
+
+variables:
+  IMAGEN: <registro>/<app>
+  TAG: $CI_COMMIT_SHORT_SHA
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: { paths: ["**/*"], compare_to: "HEAD~1" }
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+.no_solo_docs: &no_solo_docs                        # E7
+  rules:
+    - changes: ["docs/**/*", "**/*.md"]
+      when: never
+    - when: on_success
+
+conectividad:
+  stage: conectividad
+  timeout: 3m
+  script: curl -fsS --max-time 10 -o /dev/null https://<registro>/v2/
+
+pruebas:
+  stage: pruebas
+  timeout: 15m
+  script: <comando de pruebas>
+
+construir:
+  stage: construir
+  timeout: 20m
+  script:
+    - docker build --build-arg GIT_COMMIT=$CI_COMMIT_SHA --label org.opencontainers.image.revision=$CI_COMMIT_SHA -t $IMAGEN:$TAG .
+    - docker push $IMAGEN:$TAG
+
+desplegar_qa:
+  stage: qa
+  environment: { name: qa }
+  resource_group: qa                                 # una corrida a la vez
+  timeout: 15m
+  script:
+    - ./despliegue/desplegar.sh qa $TAG <url-qa>/health
+    - ./despliegue/verificar.sh <url-qa>/health $TAG
+
+desplegar_produccion:
+  stage: produccion
+  needs: [desplegar_qa]                              # E2: QA sano antes
+  environment: { name: produccion }
+  resource_group: produccion                         # E3
+  when: manual                                       # E2: a pedido
+  allow_failure: false
+  timeout: 15m
+  script:
+    - ./despliegue/desplegar.sh produccion $TAG <url-prod>/health
+    - ./despliegue/verificar.sh <url-prod>/health $TAG

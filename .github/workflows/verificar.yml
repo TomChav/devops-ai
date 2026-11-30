@@ -1,0 +1,18 @@
+name: verificar
+on:
+  push:
+  pull_request:
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.8" }
+      - name: Estructura y agnosticismo
+        env:
+          TERMINOS_VEDADOS: ${{ secrets.TERMINOS_VEDADOS }}
+        run: python herramientas/verificar.py
+      - name: Pruebas
+        run: python -m unittest discover -s tests

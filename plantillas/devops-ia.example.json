@@ -1,0 +1,40 @@
+{
+  "$comentario": "Copiar a la raíz del repo como .devops-ia.json y reemplazar los valores de ejemplo. No incluir secretos.",
+  "rama_principal": "main",
+  "ci": "github-actions",
+  "salud": {
+    "ruta": "/health",
+    "ruta_profunda": "/health/deep",
+    "campo_commit": "commit",
+    "campo_entorno": "entorno"
+  },
+  "entornos": {
+    "qa": {
+      "url": "https://qa.example.com",
+      "despliegue": "automatico"
+    },
+    "prod": {
+      "url": "https://app.example.com",
+      "despliegue": "manual",
+      "aprobacion": true,
+      "marcadores": ["app.example.com", "db-prod.example.internal", "--context=prod"]
+    }
+  },
+  "comandos": {
+    "pruebas": "pytest -n auto",
+    "pruebas_completas": "pytest -n auto --completa",
+    "desplegar_qa": "git push origin main",
+    "desplegar_prod": "gh workflow run desplegar.yml -f desplegar_prod=true",
+    "revertir": "gh workflow run desplegar.yml -f accion=revertir"
+  },
+  "transparencia": {
+    "exigir_reporte": true,
+    "carpeta": ""
+  },
+  "migraciones": {
+    "carpeta": "db/migraciones",
+    "patron": "NNNN_descripcion.sql",
+    "mostrar": "",
+    "aplicar": ""
+  }
+}

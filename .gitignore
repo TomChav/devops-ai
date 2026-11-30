@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+# Lista local de términos vedados para el verificador de agnosticismo. Nunca se versiona.
+.terminos-vedados.txt

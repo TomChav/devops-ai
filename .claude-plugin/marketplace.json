@@ -1,0 +1,14 @@
+{
+  "name": "devops-ia",
+  "owner": {
+    "name": "devops-ia"
+  },
+  "description": "Prácticas de DevOps para desarrollo con agentes de IA.",
+  "plugins": [
+    {
+      "name": "devops-ia",
+      "source": "./",
+      "description": "Prácticas de DevOps para desarrollo con agentes de IA, agnósticas a empresa y stack."
+    }
+  ]
+}

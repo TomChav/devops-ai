@@ -1,0 +1,95 @@
+# Plantilla: QA automático desde la rama principal, PROD a pedido con aprobación.
+# Configurar en Azure DevOps:
+#   - Environments "qa" y "produccion"; en "produccion": Approvals + Exclusive lock (E3).
+#   - Secretos en Variable Groups o en una bóveda enlazada (nunca en este archivo).
+#   - Rechazar aprobaciones pendientes que no sean del último commit validado.
+trigger:
+  branches: { include: [main] }
+  paths: { exclude: [docs/*, "*.md"] }             # E7
+
+parameters:
+  - name: desplegarProd
+    displayName: Promover a producción
+    type: boolean
+    default: false
+  - name: accion
+    displayName: Acción operativa
+    type: string
+    default: ninguna
+    values: [ninguna, revertir, apagar]
+
+variables:
+  imagen: <registro>/<app>
+  tag: $[ substring(variables['Build.SourceVersion'], 0, 7) ]
+
+stages:
+  - stage: Guarda
+    jobs:
+      - job: exclusion
+        steps:
+          - checkout: none
+          - script: |
+              if [ "${{ parameters.desplegarProd }}" = "True" ] && [ "${{ parameters.accion }}" != "ninguna" ]; then
+                echo "No se combina una acción operativa con un despliegue."; exit 1
+              fi
+
+  - stage: Construir
+    dependsOn: Guarda
+    condition: and(succeeded(), eq('${{ parameters.accion }}', 'ninguna'))
+    jobs:
+      - job: pruebas
+        timeoutInMinutes: 15
+        steps:
+          - script: <comando de pruebas>
+      - job: imagen
+        timeoutInMinutes: 20
+        steps:
+          - script: curl -fsS --max-time 10 -o /dev/null https://<registro>/v2/   # D8
+          - script: |
+              docker build --build-arg GIT_COMMIT=$(Build.SourceVersion) \
+                --label org.opencontainers.image.revision=$(Build.SourceVersion) \
+                -t $(imagen):$(tag) .
+              docker push $(imagen):$(tag)
+
+  - stage: Desplegar_QA
+    dependsOn: Construir
+    jobs:
+      - deployment: qa
+        environment: qa
+        timeoutInMinutes: 15
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - script: ./despliegue/desplegar.sh qa $(tag) <url-qa>/health
+                  env: { SECRETO_EJEMPLO: $(SECRETO_EJEMPLO) }
+                - script: ./despliegue/verificar.sh <url-qa>/health $(tag)
+
+  - stage: Desplegar_PRODUCCION
+    dependsOn: Desplegar_QA                          # E2: QA sano en la misma corrida
+    condition: and(succeeded(), eq('${{ parameters.desplegarProd }}', true))
+    jobs:
+      - deployment: produccion
+        environment: produccion                      # E2/E3: aprobación + bloqueo exclusivo
+        timeoutInMinutes: 15
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - script: ./despliegue/desplegar.sh produccion $(tag) <url-prod>/health
+                - script: ./despliegue/verificar.sh <url-prod>/health $(tag)
+
+  - stage: Accion_Operativa                          # E6
+    dependsOn: Guarda
+    condition: and(succeeded(), ne('${{ parameters.accion }}', 'ninguna'))
+    jobs:
+      - deployment: accion
+        environment: produccion
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - script: ./despliegue/${{ parameters.accion }}.sh produccion

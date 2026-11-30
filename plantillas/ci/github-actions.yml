@@ -1,0 +1,90 @@
+# Plantilla: QA automático desde la rama principal, PROD a pedido con aprobación.
+# Reemplazar los valores marcados con <...>. Configurar en GitHub:
+#   - Environment "qa" y "produccion"; en "produccion", revisores requeridos (Required reviewers).
+#   - Secretos en Settings > Secrets (nunca en este archivo).
+name: desplegar
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]          # E7: documentación no despliega
+  workflow_dispatch:
+    inputs:
+      desplegar_prod:
+        description: "Promover a producción el commit de esta corrida"
+        type: boolean
+        default: false
+      accion:
+        description: "Acción operativa (una sola)"
+        type: choice
+        options: [ninguna, revertir, apagar]
+        default: ninguna
+
+env:
+  IMAGEN: <registro>/<app>
+  COMMIT: ${{ github.sha }}
+
+jobs:
+  conectividad:                                    # D8: falla temprano si no hay salida a registros
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS --max-time 10 -o /dev/null https://<registro>/v2/
+
+  pruebas:
+    needs: conectividad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: <comando de pruebas>                  # P1-P3: hermética y en paralelo
+
+  construir:
+    needs: conectividad
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |                                     # D1: etiqueta = commit, y el commit va dentro
+          docker build --build-arg GIT_COMMIT=$COMMIT \
+            --label org.opencontainers.image.revision=$COMMIT \
+            -t $IMAGEN:${COMMIT::7} .
+          docker push $IMAGEN:${COMMIT::7}
+
+  desplegar-qa:
+    needs: [pruebas, construir]                    # pruebas y construcción son compuerta
+    if: github.event_name == 'push' || inputs.accion == 'ninguna'
+    runs-on: ubuntu-latest
+    environment: qa
+    concurrency: { group: qa, cancel-in-progress: false }
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./despliegue/desplegar.sh qa ${COMMIT::7} <url-qa>/health   # E4: un script, N entornos
+        env:
+          SECRETO_EJEMPLO: ${{ secrets.SECRETO_EJEMPLO }}
+      - run: ./despliegue/verificar.sh <url-qa>/health ${COMMIT::7}   # D2
+
+  desplegar-produccion:
+    needs: desplegar-qa                            # E2: QA sano en la misma corrida
+    if: github.event_name == 'workflow_dispatch' && inputs.desplegar_prod && inputs.accion == 'ninguna'
+    runs-on: ubuntu-latest
+    environment: produccion                        # E2: aprobación humana del environment
+    concurrency: { group: produccion, cancel-in-progress: false }   # E3: una corrida a la vez
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./despliegue/desplegar.sh produccion ${COMMIT::7} <url-prod>/health
+      - run: ./despliegue/verificar.sh <url-prod>/health ${COMMIT::7}
+
+  accion-operativa:                                # E6: acciones operativas como parámetros
+    if: github.event_name == 'workflow_dispatch' && inputs.accion != 'ninguna'
+    runs-on: ubuntu-latest
+    environment: produccion
+    concurrency: { group: produccion, cancel-in-progress: false }
+    steps:
+      - name: Guarda de exclusión
+        if: inputs.desplegar_prod
+        run: echo "No se combina una acción operativa con un despliegue." && exit 1
+      - uses: actions/checkout@v4
+      - run: ./despliegue/${{ inputs.accion }}.sh produccion
